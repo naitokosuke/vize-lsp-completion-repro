@@ -1,23 +1,23 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const projectRoot = process.argv[2];
-const vizeBin = process.argv[3];
-const relFile = process.argv[4];
+const projectRoot = process.argv[2]!;
+const vizeBin = process.argv[3]!;
+const relFile = process.argv[4]!;
 
 const proc = spawn(vizeBin, ["lsp", "--stdio"], { cwd: projectRoot });
 
 let buffer = Buffer.alloc(0);
 let nextId = 1;
-const pending = new Map();
+const pending = new Map<number, (msg: unknown) => void>();
 
-function send(obj) {
+function send(obj: Record<string, unknown>): void {
   const json = JSON.stringify(obj);
   const header = `Content-Length: ${Buffer.byteLength(json, "utf8")}\r\n\r\n`;
   proc.stdin.write(header + json);
 }
 
-function request(method, params) {
+function request(method: string, params: unknown): Promise<unknown> {
   const id = nextId++;
   return new Promise((resolve) => {
     pending.set(id, resolve);
@@ -25,11 +25,11 @@ function request(method, params) {
   });
 }
 
-function notify(method, params) {
+function notify(method: string, params: unknown): void {
   send({ jsonrpc: "2.0", method, params });
 }
 
-proc.stdout.on("data", (chunk) => {
+proc.stdout.on("data", (chunk: Buffer) => {
   buffer = Buffer.concat([buffer, chunk]);
   for (;;) {
     const headerEnd = buffer.indexOf("\r\n\r\n");
@@ -42,9 +42,9 @@ proc.stdout.on("data", (chunk) => {
     if (buffer.length < bodyStart + length) break;
     const body = buffer.subarray(bodyStart, bodyStart + length).toString("utf8");
     buffer = buffer.subarray(bodyStart + length);
-    const msg = JSON.parse(body);
+    const msg = JSON.parse(body) as { id?: number };
     if (msg.id !== undefined && pending.has(msg.id)) {
-      pending.get(msg.id)(msg);
+      pending.get(msg.id)!(msg);
       pending.delete(msg.id);
     } else {
       console.log("NOTIFICATION", JSON.stringify(msg));
@@ -86,7 +86,7 @@ const lines = content.split("\n");
 let targetLine = -1;
 let targetChar = -1;
 for (let i = 0; i < lines.length; i++) {
-  const idx = lines[i].indexOf("name: '");
+  const idx = lines[i]!.indexOf("name: '");
   if (idx !== -1) {
     targetLine = i;
     targetChar = idx + "name: '".length;

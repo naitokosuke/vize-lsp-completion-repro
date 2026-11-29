@@ -5,8 +5,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite dev",
-    "test:diagnostics": "node scripts/lsp-diagnostics-test.mjs \"$PWD\" ./node_modules/.bin/vize src/App.vue",
-    "test:completion": "node scripts/lsp-completion-test.mjs \"$PWD\" ./node_modules/.bin/vize src/App.vue"
+    "test:diagnostics": "node scripts/lsp-diagnostics-test.ts \"$PWD\" ./node_modules/.bin/vize src/App.vue",
+    "test:completion": "node scripts/lsp-completion-test.ts \"$PWD\" ./node_modules/.bin/vize src/App.vue"
   },
   "dependencies": {
     "vue": "^3.5.45",

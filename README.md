@@ -36,8 +36,8 @@ pnpm test:diagnostics    # sanity check: diagnostics DO work
 pnpm test:completion     # the bug: completion does NOT work
 ```
 
-Both scripts (`scripts/lsp-diagnostics-test.mjs`,
-`scripts/lsp-completion-test.mjs`) spawn `vize lsp --stdio` and speak raw
+Both scripts (`scripts/lsp-diagnostics-test.ts`,
+`scripts/lsp-completion-test.ts`) spawn `vize lsp --stdio` and speak raw
 LSP (Content-Length-framed JSON-RPC) over stdio directly — no editor
 involved.
 
@@ -77,12 +77,3 @@ simply not consulting it.
 - `typescript`: 7.1.0-dev.20261127.1 (native preview)
 - `vue`: 3.5.46, `vue-router`: 5.5.3
 - Tested on macOS (arm64), Node v26.13.1
-
-## Notes on `vite.config.ts`
-
-`tsrsPath` must be a literal relative path string
-(`"./node_modules/@tsrs/darwin-arm64/tsrs"`), not a dynamically computed
-path (e.g. via `require.resolve(...)`) — dynamic resolution there breaks
-Vize's own config loader. `@tsrs/darwin-arm64` must be a direct
-`devDependency` (not just a transitive one) for that relative path to
-exist.
